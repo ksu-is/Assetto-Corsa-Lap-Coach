@@ -195,6 +195,7 @@ class LTSimInfo:
 
     def close(self):
         """ Closes the session shared memory. """
+        self.physics = self.graphics = self.static = None
         self._acpmf_physics.close()
         self._acpmf_graphics.close()
         self._acpmf_static.close()

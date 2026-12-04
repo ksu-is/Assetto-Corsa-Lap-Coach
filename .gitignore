@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Personal lap data (each person records their own)
+data/
+sample_fake/
+
+# Python
+__pycache__/
+*.pyc

@@ -33,6 +33,9 @@
 - [x] Tested on real laps (Road Atlanta, Porsche GT3 RS)
 
 ## Sprint 4
-- [ ] Generate tips from the detected mistakes (brake later, throttle sooner, carry more speed)
-- [ ] Build a simple display or GUI for the results
-- [ ] Final testing and documentation
+- [x] Generate tips from the detected mistakes (brake later, throttle sooner, carry more speed)
+  - [x] Top 3 tips, ranked by time they're worth per lap, printed by `lap_improver.py`
+- [x] Build a simple display for the results (`lap_report.py` web page with tips, corner table and delta plot)
+- [x] Final testing and documentation
+  - [x] Tested on simulated laps and real Road Atlanta laps
+  - [x] README updated with how to run every script

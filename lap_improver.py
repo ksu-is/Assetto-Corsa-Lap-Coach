@@ -54,6 +54,18 @@ MISTAKE_TEXT = {
     "throttle_late": "full throttle {:.0f} m late",
 }
 
+# Sprint 4: plain-English coaching tip for each mistake
+TIP_TEXT = {
+    "brake_early": "Brake about {:.0f} m later into {corner}.",
+    "brake_late": "Brake a little earlier into {corner}: braking {:.0f} m later is costing you "
+                  "corner speed.",
+    "slow_mid": "Carry about {:.0f} km/h more through {corner}. Ease off the brake more "
+                "gradually as you turn in.",
+    "fast_entry": "Enter {corner} a little slower ({:.0f} km/h too fast) so you can get back on "
+                  "the throttle earlier.",
+    "throttle_late": "Get to full throttle about {:.0f} m sooner out of {corner}.",
+}
+
 
 # ---------------------------------------------------------------- loading ---
 
@@ -318,6 +330,18 @@ def analyze(data_dir=DATA_DIR, track=None, track_config=None, car=None):
             "corners": corners, "laps": lap_results, "summary": summary}
 
 
+def coaching_tips(res, limit=3):
+    """Top tips: the most common mistake in each corner that costs time, biggest loss first."""
+    tips = []
+    for s in res["summary"]:          # already sorted by time lost
+        if s["avg_lost_s"] < LOSS_S or not s["mistakes"]:
+            continue
+        code, _, size = s["mistakes"][0]
+        tips.append({"corner": s["corner"], "lost_s": s["avg_lost_s"],
+                     "text": TIP_TEXT[code].format(size, corner=s["corner"])})
+    return tips[:limit]
+
+
 # ----------------------------------------------------------------- output ---
 
 def print_report(res):
@@ -346,8 +370,15 @@ def print_report(res):
     if worst:
         print("Focus on: " + ", ".join(s["corner"] for s in worst[:3]))
 
+    tips = coaching_tips(res)
+    if tips:
+        print("\nCoaching tips:")
+        for i, tip in enumerate(tips, start=1):
+            print(f"  {i}. {tip['text']} (worth ~{tip['lost_s']:.2f} s per lap)")
 
-def plot_delta(res):
+
+def plot_delta(res, save_to=None):
+    """Show the delta plot, or save it to an image file if save_to is given."""
     try:
         import matplotlib.pyplot as plt
     except ImportError:
@@ -369,7 +400,11 @@ def plot_delta(res):
     ax.set_title("Time delta vs best lap (rising = losing time)", pad=18)
     ax.legend(fontsize=7, loc="upper left")
     fig.tight_layout()
-    plt.show()
+    if save_to:
+        fig.savefig(save_to, dpi=110)
+        plt.close(fig)
+    else:
+        plt.show()
 
 
 def main():
